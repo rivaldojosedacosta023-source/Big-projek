@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <title>Konfirmasi Pembayaran – BayarKu</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div id="hdr"></div>
+    <main class="">
+
+        <div id="st"></div>
+        <div class="cols">
+            <div class="panel" id="sum"></div>
+            <form class="panel" id="f" novalidate>
+                <h2>Metode pembayaran</h2>
+                <label class="opt"><input type="radio" name="m" value="saldo" checked><span>Saldo BayarKu<small
+                            id="sal"></small></span></label>
+                <label class="opt"><input type="radio" name="m" value="va"><span>Transfer bank (Virtual
+                        Account)<small>BCA, Mandiri, BNI, BRI</small></span></label>
+                <label class="opt"><input type="radio" name="m" value="ewallet"><span>E-wallet<small>GoPay, OVO,
+                            DANA</small></span></label>
+                <div class="err" id="e-m" style="margin:-2px 0 12px"></div>
+                <div class="f"><label for="pin">PIN pembayaran</label><input type="password" id="pin"
+                        inputmode="numeric" maxlength="6" autocomplete="off">
+                    <div class="err" id="e-pin"></div>
+                </div>
+                <button class="btn block" type="submit">Bayar sekarang</button>
+                <p class="alt"><a id="back" href="dashboard.html">Batalkan</a></p>
+            </form>
+        </div>
+    </main>
+    <div id="ftr"></div>
+    <script src="js/app.js"></script>
+    <script>
+        BK.init("", false); BK.flashShow();
+
+        if (BK.need()) {
+            var p = BK.get("bk_pending", null), u = BK.me();
+            if (!p) { BK.flash("Belum ada tagihan yang dipilih."); location.href = "dashboard.html" }
+            else {
+                BK.$("st").innerHTML = BK.steps(2); var total = p.amount + p.fee; BK.$("back").href = BK.KIND[p.kind].page;
+                BK.$("sum").innerHTML = '<h2>' + BK.KIND[p.kind].emo + ' Ringkasan</h2>' + p.detail.map(function (d) { return '<div class="dl"><span>' + d[0] + '</span><span>' + BK.esc(d[1]) + '</span></div>' }).join("") + '<div class="dl"><span>Tagihan</span><span>' + BK.rp(p.amount) + '</span></div><div class="dl"><span>Biaya admin</span><span>' + BK.rp(p.fee) + '</span></div><div class="dl tot"><span>Total</span><span>' + BK.rp(total) + '</span></div>';
+                BK.$("sal").textContent = "Saldo: " + BK.rp(u.saldo);
+                BK.$("f").addEventListener("submit", function (e) {
+                    e.preventDefault(); var m = document.querySelector('input[name="m"]:checked').value, pin = BK.$("pin").value;
+                    BK.$("e-m").textContent = "";
+                    if (!BK.chk("pin", !/^\d{6}$/.test(pin), "Masukkan PIN 6 angka.")) return;
+                    if (!BK.chk("pin", pin !== u.pin, "PIN salah.")) return;
+                    if (m === "saldo" && u.saldo < total) { BK.$("e-m").textContent = "Saldo tidak cukup. Pilih metode lain atau isi saldo di Beranda."; return }
+                    var id = "BK" + Date.now().toString(36).toUpperCase(), tok = "";
+                    if (p.mode === "token") { for (var i = 0; i < 20; i++)tok += Math.floor(Math.random() * 10); tok = tok.replace(/(\d{4})(?=\d)/g, "$1 ") }
+                    var tx = { id: id, email: u.email, kind: p.kind, no: p.no, nama: p.nama, desc: p.desc, detail: p.detail, amount: p.amount, fee: p.fee, total: total, method: m, token: tok, t: Date.now() };
+                    var all = BK.get("bk_tx", []); all.push(tx); BK.set("bk_tx", all);
+                    if (m === "saldo") { u.saldo -= total; BK.saveUser(u) }
+                    BK.del("bk_pending"); location.href = "struk.html?id=" + id
+                })
+            }
+        }
+
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <title>Struk Pembayaran – BayarKu</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div id="hdr"></div>
+    <main class="">
+        <div id="rc"></div>
+    </main>
+    <div id="ftr"></div>
+    <script src="js/app.js"></script>
+    <script>
+        BK.init("", false); BK.flashShow();
+
+        if (BK.need()) {
+            var id = new URLSearchParams(location.search).get("id"), t = BK.txs().filter(function (x) { return x.id === id })[0], M = { saldo: "Saldo BayarKu", va: "Transfer bank (VA)", ewallet: "E-wallet" };
+            if (!t) BK.$("rc").innerHTML = '<div class="panel empty">Struk tidak ditemukan. <a href="riwayat.html">Lihat riwayat</a></div>';
+            else BK.$("rc").innerHTML = '<div class="receipt"><div class="ok-ic" aria-hidden="true">✓</div><h1>Pembayaran berhasil</h1><p class="c mute" style="margin:0 0 16px">' + BK.tgl(t.t) + '</p>'
+                + (t.token ? '<div class="c mute" style="font-size:13px">Token listrik Anda</div><div class="token">' + t.token + '</div>' : "")
+                + '<div class="dl"><span>No. transaksi</span><span>' + t.id + '</span></div><div class="dl"><span>Layanan</span><span>' + BK.KIND[t.kind].label + '</span></div>'
+                + t.detail.map(function (d) { return '<div class="dl"><span>' + d[0] + '</span><span>' + BK.esc(d[1]) + '</span></div>' }).join("")
+                + '<div class="dl"><span>Metode</span><span>' + M[t.method] + '</span></div><div class="dl"><span>Tagihan</span><span>' + BK.rp(t.amount) + '</span></div><div class="dl"><span>Biaya admin</span><span>' + BK.rp(t.fee) + '</span></div><div class="dl tot"><span>Total</span><span>' + BK.rp(t.total) + '</span></div>'
+                + '<div class="c" style="margin-top:12px"><span class="tag ok">LUNAS</span></div>'
+                + '<div class="acts"><button class="btn" id="pr" type="button">Cetak struk</button><a class="btn sec" href="riwayat.html">Riwayat</a><a class="btn sec" href="dashboard.html">Beranda</a></div></div>';
+            if (BK.$("pr")) BK.$("pr").addEventListener("click", function () { window.print() })
+        }
+
+    </script>
+</body>
+
+</html>

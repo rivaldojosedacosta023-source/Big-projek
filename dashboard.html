@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <title>Beranda – BayarKu</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div id="hdr"></div>
+    <main class="">
+
+        <div class="bal"><small>Saldo BayarKu</small>
+            <div class="amt" id="amt"></div>
+            <div class="chips" id="top" role="group" aria-label="Isi saldo"><span
+                    style="align-self:center;font-size:13px">Isi saldo:</span>
+                <button class="chip" data-n="-50000" type="button">- Rp 50.000</button><button class="chip"
+                    data-n="50000" type="button">+ Rp 50.000</button><button class="chip" data-n="-100000"
+                    type="button">- Rp 100.000</button><button class="chip" data-n="100000" type="button">+ Rp
+                    100.000</button><button class="chip" data-n="-500000" type="button">- Rp 500.000</button><button
+                    class="chip" data-n="500000" type="button">+ Rp 500.000</button>
+            </div>
+        </div>
+        <h2>Layanan</h2>
+        <div class="svc">
+            <a class="tile" href="bayar-listrik.html">
+                <div class="e k-listrik">⚡</div>
+                <h3>Listrik PLN</h3>
+                <p>Token dan tagihan pascabayar</p>
+            </a>
+            <a class="tile" href="bayar-air.html">
+                <div class="e k-air">💧</div>
+                <h3>Air PDAM</h3>
+                <p>Tagihan air bulanan</p>
+            </a>
+            <a class="tile" href="bayar-indihome.html">
+                <div class="e k-indihome">🌐</div>
+                <h3>IndiHome</h3>
+                <p>Internet dan TV</p>
+            </a>
+        </div>
+        <div class="panel">
+            <h2>Transaksi terakhir</h2>
+            <div id="recent"></div>
+            <p style="margin:12px 0 0"><a href="riwayat.html"><b>Lihat semua riwayat</b></a></p>
+        </div>
+    </main>
+    <div id="ftr"></div>
+    <script src="js/app.js"></script>
+    <script>
+        BK.init("dashboard", false); BK.flashShow();
+
+        if (BK.need()) {
+            var u = BK.me();
+            function render() {
+                u = BK.me(); BK.$("amt").textContent = BK.rp(u.saldo); var t = BK.txs().slice(0, 3);
+                BK.$("recent").innerHTML = t.length ? t.map(function (x) { var k = BK.KIND[x.kind]; return '<a class="item" href="struk.html?id=' + x.id + '"><div class="e k-' + x.kind + '">' + k.emo + '</div><div><b>' + k.label + '</b><br><small>' + BK.esc(x.desc) + ' · ' + BK.tgl(x.t) + '</small></div><b>' + BK.rp(x.total) + '</b></a>' }).join("") : '<div class="empty">Belum ada transaksi. Pilih layanan di atas untuk mulai membayar.</div>'
+            }
+            BK.$("top").addEventListener("click", function (e) { var b = e.target.closest("[data-n]"); if (!b) return; u.saldo += +b.dataset.n; BK.saveUser(u); render(); BK.toast("Saldo bertambah " + BK.rp(+b.dataset.n) + ".") });
+            render()
+        }
+
+    </script>
+</body>
+
+</html>

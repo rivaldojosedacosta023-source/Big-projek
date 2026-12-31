@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <title>Riwayat Transaksi – BayarKu</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div id="hdr"></div>
+    <main class="">
+
+        <h1>Riwayat transaksi</h1>
+        <p class="mute" style="margin:0 0 16px">Semua pembayaran yang pernah Anda lakukan.</p>
+        <div class="stats" id="stats"></div>
+        <div class="chips" id="chips" role="group" aria-label="Filter layanan" style="margin-bottom:14px"></div>
+        <div id="out"></div>
+    </main>
+    <div id="ftr"></div>
+    <script src="js/app.js"></script>
+    <script>
+        BK.init("riwayat", false); BK.flashShow();
+
+        if (BK.need()) {
+            var flt = "semua";
+            function render() {
+                var all = BK.txs(), now = new Date(), mo = all.filter(function (x) { var d = new Date(x.t); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear() }).reduce(function (s, x) { return s + x.total }, 0);
+                BK.$("stats").innerHTML = '<div class="stat"><b>' + all.length + '</b><span>Total transaksi</span></div><div class="stat"><b>' + BK.rp(mo) + '</b><span>Pengeluaran bulan ini</span></div>';
+                BK.$("chips").innerHTML = [["semua", "Semua"], ["listrik", "⚡ Listrik"], ["air", "💧 Air"], ["indihome", "🌐 IndiHome"]].map(function (c) { return '<button type="button" class="chip" data-k="' + c[0] + '" aria-pressed="' + (c[0] === flt) + '">' + c[1] + '</button>' }).join("");
+                var L = all.filter(function (x) { return flt === "semua" || x.kind === flt });
+                BK.$("out").innerHTML = L.length ? '<div class="tbl"><table><thead><tr><th>Tanggal</th><th>Layanan</th><th>Keterangan</th><th>Total</th><th></th></tr></thead><tbody>' + L.map(function (x) { return '<tr><td>' + BK.tgl(x.t) + '</td><td>' + BK.KIND[x.kind].emo + ' ' + BK.KIND[x.kind].label + '</td><td>' + BK.esc(x.desc) + '</td><td><b>' + BK.rp(x.total) + '</b></td><td><a href="struk.html?id=' + x.id + '">Struk</a></td></tr>' }).join("") + '</tbody></table></div>' : '<div class="panel empty">Belum ada transaksi untuk filter ini.<br><br><a class="btn" href="dashboard.html">Mulai bayar tagihan</a></div>'
+            }
+            BK.$("chips").addEventListener("click", function (e) { var b = e.target.closest(".chip"); if (b) { flt = b.dataset.k; render() } });
+            render()
+        }
+
+    </script>
+</body>
+
+</html>

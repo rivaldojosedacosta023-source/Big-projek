@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <title>Daftar – BayarKu</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div id="hdr"></div>
+    <main class="bare">
+        <div class="split">
+            <section class="brandp">
+                <div class="blogo">💳 BayarKu</div>
+                <h1>Bayar listrik, air, dan IndiHome dalam satu aplikasi.</h1>
+                <ul>
+                    <li><span>⚡</span>Token dan tagihan listrik PLN</li>
+                    <li><span>💧</span>Tagihan air PDAM</li>
+                    <li><span>🌐</span>Internet dan TV IndiHome</li>
+                </ul>
+                <p style="margin:0;opacity:.85">Cepat, aman, dengan struk digital.</p>
+            </section>
+            <section class="formp">
+                <div class="box">
+                    <h2>Buat akun</h2>
+                    <p class="mute" style="margin:0 0 22px">Gratis dan hanya butuh satu menit.</p>
+                    <form id="f" novalidate>
+                        <div class="f"><label for="name">Nama lengkap</label><input type="text" id="name"
+                                autocomplete="name">
+                            <div class="err" id="e-name"></div>
+                        </div>
+                        <div class="f"><label for="email">Email</label><input type="email" id="email"
+                                autocomplete="username">
+                            <div class="err" id="e-email"></div>
+                        </div>
+                        <div class="f"><label for="phone">Nomor HP</label><input type="text" id="phone"
+                                inputmode="numeric" placeholder="08xxxxxxxxxx">
+                            <div class="err" id="e-phone"></div>
+                        </div>
+                        <div class="f"><label for="pass">Kata sandi (minimal 6 karakter)</label>
+                            <div class="pw"><input type="password" id="pass" autocomplete="new-password"><button
+                                    type="button" data-t="pass">Lihat</button></div>
+                            <div class="err" id="e-pass"></div>
+                        </div>
+                        <div class="f"><label for="pin">PIN pembayaran (6 angka)</label><input type="password" id="pin"
+                                inputmode="numeric" maxlength="6" autocomplete="off">
+                            <div class="err" id="e-pin"></div>
+                        </div>
+                        <button class="btn block" type="submit">Daftar</button>
+                    </form>
+                    <p class="alt">Sudah punya akun? <a href="login.html">Masuk</a></p>
+                </div>
+            </section>
+        </div>
+    </main>
+    <div id="ftr"></div>
+    <script src="js/app.js"></script>
+    <script>
+        BK.init("", true); BK.flashShow();
+
+        document.querySelectorAll(".pw button").forEach(function (b) { b.addEventListener("click", function () { var i = BK.$(b.dataset.t), s = i.type === "password"; i.type = s ? "text" : "password"; b.textContent = s ? "Sembunyi" : "Lihat" }) });
+
+        BK.$("f").addEventListener("submit", function (e) {
+            e.preventDefault();
+            var n = BK.$("name").value.trim(), em = BK.$("email").value.trim().toLowerCase(), ph = BK.$("phone").value.trim(), p = BK.$("pass").value, pin = BK.$("pin").value, us = BK.users();
+            var r = [BK.chk("name", n.length < 3, "Nama minimal 3 karakter."), BK.chk("email", !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em), "Format email belum benar."),
+            BK.chk("phone", !/^08\d{8,11}$/.test(ph), "Nomor HP harus diawali 08 (10–13 angka)."), BK.chk("pass", p.length < 6, "Kata sandi minimal 6 karakter."), BK.chk("pin", !/^\d{6}$/.test(pin), "PIN harus 6 angka.")];
+            if (r.indexOf(false) > -1) return;
+            if (us.some(function (x) { return x.email === em })) { BK.chk("email", true, "Email sudah terdaftar."); return }
+            us.push({ name: n, email: em, phone: ph, pass: p, pin: pin, saldo: 0 }); BK.set("bk_users", us);
+            BK.flash("Akun dibuat. Silakan masuk."); location.href = "login.html"
+        });
+
+    </script>
+</body>
+
+</html>

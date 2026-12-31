@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <title>Bayar Air – BayarKu</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div id="hdr"></div>
+    <main class="">
+        <div id="st"></div>
+        <div class="cols">
+            <form class="panel" id="f" novalidate>
+                <h1>💧 Air PDAM</h1>
+                <p class="mute" style="margin:0 0 18px">Bayar tagihan air berdasarkan nomor sambungan.</p>
+                <div class="f"><label for="no">Nomor sambungan (6–10 angka)</label><input type="text" id="no"
+                        inputmode="numeric" placeholder="Contoh: 0123456">
+                    <div class="err" id="e-no"></div>
+                </div>
+                <div class="f"><label for="per">Periode tagihan</label><select id="per"></select></div>
+                <button class="btn block" type="submit">Cek tagihan</button>
+            </form>
+            <aside class="panel" id="res">
+                <h2>Detail tagihan</h2>
+                <p class="mute">Isi data pelanggan lalu tekan “Cek tagihan”.</p>
+            </aside>
+        </div>
+    </main>
+    <div id="ftr"></div>
+    <script src="js/app.js"></script>
+    <script>
+        BK.init("bayar-air", false); BK.flashShow();
+        var EMPTY = '<h2>Detail tagihan</h2><p class="mute">Isi data pelanggan lalu tekan “Cek tagihan”.</p>';
+        if (BK.need()) {
+            BK.$("st").innerHTML = BK.steps(1);
+            BK.$("per").innerHTML = [1, 2, 3].map(function (i) { return "<option>" + BK.bulan(i) + "</option>" }).join("");
+            BK.$("f").addEventListener("submit", function (e) {
+                e.preventDefault(); var no = BK.$("no").value.replace(/\s/g, ""), per = BK.$("per").value;
+                if (!BK.chk("no", !/^\d{6,10}$/.test(no), "Nomor sambungan terdiri dari 6–10 angka.")) return;
+                var h = BK.hash(no + per), nama = BK.NAMES[BK.hash(no) % 8], m3 = 8 + h % 28, amt = m3 * 4800 + 15000;
+                BK.showBill({
+                    kind: "air", no: no, nama: nama, desc: "Tagihan " + per, amount: amt, fee: BK.KIND.air.fee,
+                    detail: [["No. sambungan", no], ["Nama", nama], ["Periode", per], ["Pemakaian", m3 + " m³"]]
+                }, BK.$("res"))
+            })
+        }
+
+    </script>
+</body>
+
+</html>

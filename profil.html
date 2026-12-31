@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <title>Profil Akun – BayarKu</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div id="hdr"></div>
+    <main class="">
+        <h1>Profil akun</h1>
+        <p class="mute" style="margin:0 0 18px">Kelola informasi pribadi, kata sandi, dan PIN pembayaran Anda.</p>
+
+        <div class="cols">
+            <section class="panel" id="info">
+                <h2>Ringkasan akun</h2>
+                <div class="dl"><span>Nama lengkap</span><span id="v-name">-</span></div>
+                <div class="dl"><span>Email</span><span id="v-email">-</span></div>
+                <div class="dl"><span>Nomor HP</span><span id="v-phone">-</span></div>
+                <div class="dl tot"><span>Saldo BayarKu</span><span id="v-saldo">Rp 0</span></div>
+                <div class="acts" style="margin-top:16px">
+                    <a class="btn sec" href="dashboard.html">Beranda</a>
+                    <a class="btn sec" href="riwayat.html">Riwayat transaksi</a>
+                </div>
+            </section>
+
+            <form class="panel" id="f" novalidate>
+                <h2>Ubah profil & keamanan</h2>
+                <div class="f">
+                    <label for="name">Nama lengkap</label>
+                    <input type="text" id="name" autocomplete="name">
+                    <div class="err" id="e-name"></div>
+                </div>
+                <div class="f">
+                    <label for="phone">Nomor HP</label>
+                    <input type="text" id="phone" inputmode="numeric" placeholder="08xxxxxxxxxx">
+                    <div class="err" id="e-phone"></div>
+                </div>
+                <div class="f">
+                    <label for="pass">Kata sandi baru (kosongkan jika tidak diubah)</label>
+                    <div class="pw">
+                        <input type="password" id="pass" autocomplete="new-password" placeholder="Minimal 6 karakter">
+                        <button type="button" data-t="pass">Lihat</button>
+                    </div>
+                    <div class="err" id="e-pass"></div>
+                </div>
+                <div class="f">
+                    <label for="new-pin">PIN baru (6 angka, kosongkan jika tidak diubah)</label>
+                    <input type="password" id="new-pin" inputmode="numeric" maxlength="6" autocomplete="off"
+                        placeholder="••••••">
+                    <div class="err" id="e-new-pin"></div>
+                </div>
+                <div class="f">
+                    <label for="cur-pin">PIN saat ini (wajib untuk menyimpan perubahan)</label>
+                    <input type="password" id="cur-pin" inputmode="numeric" maxlength="6" autocomplete="off"
+                        placeholder="••••••">
+                    <div class="err" id="e-cur-pin"></div>
+                </div>
+                <button class="btn block" type="submit">Simpan perubahan</button>
+            </form>
+        </div>
+    </main>
+    <div id="ftr"></div>
+    <script src="js/app.js"></script>
+    <script>
+        BK.init("profil", false); BK.flashShow();
+
+        if (BK.need()) {
+            var u = BK.me();
+
+            function renderInfo() {
+                u = BK.me();
+                BK.$("v-name").textContent = u.name;
+                BK.$("v-email").textContent = u.email;
+                BK.$("v-phone").textContent = u.phone;
+                BK.$("v-saldo").textContent = BK.rp(u.saldo);
+                BK.$("name").value = u.name;
+                BK.$("phone").value = u.phone;
+            }
+
+            document.querySelectorAll(".pw button").forEach(function (b) {
+                b.addEventListener("click", function () {
+                    var i = BK.$(b.dataset.t), s = i.type === "password";
+                    i.type = s ? "text" : "password";
+                    b.textContent = s ? "Sembunyi" : "Lihat";
+                });
+            });
+
+            BK.$("f").addEventListener("submit", function (e) {
+                e.preventDefault();
+                var n = BK.$("name").value.trim();
+                var ph = BK.$("phone").value.trim();
+                var pw = BK.$("pass").value;
+                var npin = BK.$("new-pin").value.trim();
+                var cpin = BK.$("cur-pin").value.trim();
+
+                var checks = [
+                    BK.chk("name", n.length < 3, "Nama minimal 3 karakter."),
+                    BK.chk("phone", !/^08\d{8,11}$/.test(ph), "Nomor HP harus diawali 08 (10–13 angka)."),
+                    BK.chk("pass", pw !== "" && pw.length < 6, "Kata sandi minimal 6 karakter."),
+                    BK.chk("new-pin", npin !== "" && !/^\d{6}$/.test(npin), "PIN baru harus 6 angka."),
+                    BK.chk("cur-pin", !/^\d{6}$/.test(cpin), "Masukkan PIN saat ini (6 angka)."),
+                    BK.chk("cur-pin", cpin !== u.pin, "PIN saat ini salah.")
+                ];
+                if (checks.indexOf(false) > -1) return;
+
+                u.name = n;
+                u.phone = ph;
+                if (pw !== "") u.pass = pw;
+                if (npin !== "") u.pin = npin;
+
+                BK.saveUser(u);
+                BK.$("pass").value = "";
+                BK.$("new-pin").value = "";
+                BK.$("cur-pin").value = "";
+                renderInfo();
+                BK.toast("Profil berhasil diperbarui.");
+            });
+
+            renderInfo();
+        }
+    </script>
+</body>
+
+</html>

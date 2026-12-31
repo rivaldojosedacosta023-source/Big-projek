@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <title>Bayar Listrik – BayarKu</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div id="hdr"></div>
+    <main class="">
+        <div id="st"></div>
+        <div class="cols">
+            <form class="panel" id="f" novalidate>
+                <h1>⚡ Listrik PLN</h1>
+                <p class="mute" style="margin:0 0 18px">Bayar tagihan pascabayar atau beli token prabayar.</p>
+                <fieldset>
+                    <legend>Jenis layanan</legend>
+                    <label class="opt"><input type="radio" name="mode" value="pasca" checked><span>Tagihan
+                            listrik<small>Pascabayar</small></span></label>
+                    <label class="opt"><input type="radio" name="mode" value="token"><span>Token
+                            listrik<small>Prabayar</small></span></label>
+                </fieldset>
+                <div class="f"><label for="no">ID pelanggan (10–12 angka)</label><input type="text" id="no"
+                        inputmode="numeric" placeholder="Contoh: 532100123456">
+                    <div class="err" id="e-no"></div>
+                </div>
+                <div class="f" id="tok" hidden><label>Nominal token</label>
+                    <div class="chips" id="nom"><button class="chip" type="button" data-n="20000">20.000</button><button
+                            class="chip" type="button" data-n="50000" aria-pressed="true">50.000</button><button
+                            class="chip" type="button" data-n="100000">100.000</button><button class="chip"
+                            type="button" data-n="200000">200.000</button></div>
+                </div>
+                <button class="btn block" type="submit">Cek tagihan</button>
+            </form>
+            <aside class="panel" id="res">
+                <h2>Detail tagihan</h2>
+                <p class="mute">Isi data pelanggan lalu tekan “Cek tagihan”.</p>
+            </aside>
+        </div>
+    </main>
+    <div id="ftr"></div>
+    <script src="js/app.js"></script>
+    <script>
+        BK.init("bayar-listrik", false); BK.flashShow();
+        var EMPTY = '<h2>Detail tagihan</h2><p class="mute">Isi data pelanggan lalu tekan “Cek tagihan”.</p>';
+        if (BK.need()) {
+            BK.$("st").innerHTML = BK.steps(1);
+            var mode = "pasca", nom = 50000;
+            function ui() { BK.$("tok").hidden = mode !== "token"; BK.$("res").innerHTML = EMPTY }
+            document.querySelectorAll('input[name="mode"]').forEach(function (r) { r.addEventListener("change", function () { mode = r.value; ui() }) });
+            BK.$("nom").addEventListener("click", function (e) { var b = e.target.closest("[data-n]"); if (!b) return; nom = +b.dataset.n; document.querySelectorAll("#nom .chip").forEach(function (c) { c.setAttribute("aria-pressed", +c.dataset.n === nom) }) });
+            BK.$("f").addEventListener("submit", function (e) {
+                e.preventDefault(); var no = BK.$("no").value.replace(/\s/g, "");
+                if (!BK.chk("no", !/^\d{10,12}$/.test(no), "ID pelanggan terdiri dari 10–12 angka.")) return;
+                var h = BK.hash(no), nama = BK.NAMES[h % 8], daya = [900, 1300, 2200, 3500][h % 4], amt = mode === "token" ? nom : 100000 + (h % 50) * 10000;
+                BK.showBill({
+                    kind: "listrik", no: no, nama: nama, mode: mode, desc: mode === "token" ? "Token " + BK.rp(nom) : "Tagihan " + BK.bulan(0), amount: amt, fee: BK.KIND.listrik.fee,
+                    detail: [["ID pelanggan", no], ["Nama", nama], ["Daya", daya + " VA"], [mode === "token" ? "Layanan" : "Periode", mode === "token" ? "Token prabayar" : BK.bulan(0)]]
+                }, BK.$("res"))
+            })
+        }
+
+    </script>
+</body>
+
+</html>
